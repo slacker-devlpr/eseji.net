@@ -1,0 +1,31 @@
+# Odvisnosti
+node_modules
+
+# Build izhod
+dist
+dist-ssr
+
+# Okoljske spremenljivke
+.env
+.env.local
+.env.*.local
+
+# Dnevniki
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Urejevalnik / OS
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Vercel
+.vercel

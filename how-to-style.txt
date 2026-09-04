@@ -1,0 +1,22 @@
+
+Barve:
+Ozadje: toplo umazano bela, 
+#FAF6EF
+Osnovno besedilo: temno modra, skoraj črna, 
+#1F2A44
+Poudarek (popravki, oznake): žgana opečnata, 
+#C1552C
+Drugi poudarek (pravilno, odobreno): mahovo zelena, 
+#5C7A5A
+Blede ločilne črte: bledo sivo-modra, 
+#D8DCE3
+
+Tipografija:
+Naslovi: humanistična pisava s serifi, z malo značaja, na primer Source Serif 4 ali Lora, nekoliko večje velikosti, navadna teža, brez pretiranega poudarjanja
+Besedilo eseja: čitljiva serifna pisava za daljše branje, na primer Literata ali PT Serif, z velikim razmikom med vrsticami (okoli 1.6), ker slovenske črke s strešicami (č š ž) potrebujejo prostor
+Oznake vmesnika, gumbi: preprosta pisava brez serifov, na primer Inter ali system-ui, majhna in nevpadljiva, da ne moti samega besedila
+
+Občutek: rahla tekstura zvezka v ozadju je opcijska (zelo subtilna).
+Logo in favicon: favicona za zdaj ni. Logotip je samo besedilo eseji.net, brez ikone ali simbola zraven, zapisano v isti pisavi kot naslovi (npr. Source Serif 4 ali Lora), v barvi osnovnega besedila 
+#1F2A44 ali v poudarjeni opečnati 
+#C1552C, če želiš, da logotip malo bolj izstopa.
