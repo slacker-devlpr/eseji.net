@@ -11,6 +11,14 @@ export default function WritingScreen({ flow, onEndEarly }) {
     flow.timerEnabled,
   );
 
+  const handleFinish = () => {
+    if (flow.timerEnabled) {
+      setShowDialog(true);
+    } else {
+      onEndEarly();
+    }
+  };
+
   return (
     <StepLayout step="writing">
       <div className="step">
@@ -38,9 +46,9 @@ export default function WritingScreen({ flow, onEndEarly }) {
           <button
             type="button"
             className="btn btn-secondary btn-block"
-            onClick={() => setShowDialog(true)}
+            onClick={handleFinish}
           >
-            Končaj prej
+            {flow.timerEnabled ? 'Končaj prej' : 'Končaj'}
           </button>
         </div>
       </div>
