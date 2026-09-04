@@ -39,7 +39,7 @@ export default function EssaySubmission({ topic, length, onReset }) {
     if (!analyzing) return undefined;
     const id = setInterval(() => {
       setLoadingStep((s) => (s + 1) % ANALYZING_STEPS.length);
-    }, 1600);
+    }, 3200);
     return () => clearInterval(id);
   }, [analyzing]);
 
