@@ -15,11 +15,17 @@ const TABS = [
 
 const ANALYZING_STEPS = [
   'Berem tvoj spis …',
+  'Prepoznavam besedilo …',
   'Pregledujem velike začetnice …',
   'Pregledujem vejice …',
   'Preverjam pravopis …',
+  'Preverjam sklanjatve in sklone …',
+  'Preverjam besedni red …',
   'Preverjam argumentacijo …',
+  'Preverjam vsebino in temo …',
+  'Preverjam dolžino spisa …',
   'Oblikujem analizo …',
+  'Oblikujem predloge za izboljšavo …',
   'Razmišljam o oceni …',
 ];
 
@@ -38,7 +44,7 @@ export default function EssaySubmission({ topic, length, onReset }) {
   useEffect(() => {
     if (!analyzing) return undefined;
     const id = setInterval(() => {
-      setLoadingStep((s) => (s + 1) % ANALYZING_STEPS.length);
+      setLoadingStep((s) => Math.min(s + 1, ANALYZING_STEPS.length - 1));
     }, 3200);
     return () => clearInterval(id);
   }, [analyzing]);
