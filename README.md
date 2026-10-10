@@ -1,4 +1,4 @@
-# eseji.si
+# eseji.kizat.si
 
 Spletna aplikacija za pomoč pri pisanju šolskih esejev za dijake in študente.
 
@@ -60,7 +60,7 @@ cp .env.example .env
 ## Cloudflare Turnstile — kako pridobiti ključe
 
 1. Prijavi se v [Cloudflare](https://www.cloudflare.com/) in pojdi na **Turnstile**.
-2. Ustvari widget z domeno, kjer bo aplikacija gostovala (npr. `eseji.si`, za
+2. Ustvari widget z domeno, kjer bo aplikacija gostovala (npr. `eseji.kizat.si`, za
    lokalni razvoj pa `localhost`).
 3. **Site key** vstavi v `VITE_TURNSTILE_SITE_KEY`, **Secret key** pa v
    `TURNSTILE_SECRET_KEY`.

@@ -6,7 +6,7 @@ export default function StepLayout({ step, onBack, children }) {
   return (
     <div className="app">
       <header className="app-header">
-        <span className="logo">eseji.si</span>
+        <span className="logo">eseji.kizat.si</span>
         {progress != null && (
           <div
             className="progress"
