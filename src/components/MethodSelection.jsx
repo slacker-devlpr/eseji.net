@@ -47,7 +47,7 @@ export default function MethodSelection({ onSelect }) {
           />
         </a>
         <p className="app-footer-text">
-          Financiral in programiral: Kokaljev inštitut za aplikativno tehnologijo
+          Financiral in programiral Kokaljev inštitut za aplikativno tehnologijo
         </p>
       </footer>
     </StepLayout>
