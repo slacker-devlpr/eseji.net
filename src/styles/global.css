@@ -1220,5 +1220,45 @@ button {
   }
 }
 
+/* ============ NOGA (FOOTER) ============ */
+.app-footer {
+  margin-top: auto;
+  padding-top: 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.kizat-link {
+  display: inline-flex;
+  line-height: 0;
+  border-radius: var(--radius-sm);
+  transition: opacity 0.15s ease;
+}
+
+.kizat-link:hover {
+  opacity: 0.85;
+}
+
+.kizat-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.kizat-logo {
+  height: 64px;
+  width: auto;
+  display: block;
+}
+
+.app-footer-text {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  margin: 0;
+}
+
 
 

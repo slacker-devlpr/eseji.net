@@ -1,4 +1,5 @@
 import StepLayout from './StepLayout';
+import kizatLogo from '../icons/KIZAT-logo.svg';
 
 export default function MethodSelection({ onSelect }) {
   return (
@@ -31,6 +32,24 @@ export default function MethodSelection({ onSelect }) {
           </button>
         </div>
       </div>
+
+      <footer className="app-footer">
+        <a
+          className="kizat-link"
+          href="https://kizat.si"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <img
+            className="kizat-logo"
+            src={kizatLogo}
+            alt="KIZAT – Kokaljev inštitut za aplikativno tehnologijo"
+          />
+        </a>
+        <p className="app-footer-text">
+          Financiral in programiral: Kokaljev inštitut za aplikativno tehnologijo
+        </p>
+      </footer>
     </StepLayout>
   );
 }
