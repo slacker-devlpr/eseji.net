@@ -103,7 +103,7 @@ const distIndex = path.join(distDir, 'index.html');
 
 if (fs.existsSync(distIndex)) {
   app.use(express.static(distDir));
-  app.get('*', (req, res, next) => {
+  app.get(/.*/, (req, res, next) => {
     if (req.path.startsWith('/api')) {
       return next();
     }

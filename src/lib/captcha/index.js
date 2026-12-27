@@ -8,7 +8,7 @@ export function resolveCaptchaConfig() {
       : { mode: 'unconfigured', siteKey: '' };
   }
 
-  if (mode === 'dev') {
+  if (mode === 'dev' && !import.meta.env.PROD) {
     return { mode: 'dev', siteKey: '' };
   }
 
@@ -16,5 +16,5 @@ export function resolveCaptchaConfig() {
   if (siteKey) {
     return { mode: 'turnstile', siteKey };
   }
-  return { mode: 'dev', siteKey: '' };
+  return import.meta.env.PROD ? { mode: 'unconfigured', siteKey: '' } : { mode: 'dev', siteKey: '' };
 }

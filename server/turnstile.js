@@ -9,6 +9,11 @@ export function isTurnstileEnabled() {
 // Če skrivni ključ ni nastavljen, preverjanje preskočimo (razvojni način).
 export async function verifyTurnstileToken(token, ip) {
   if (!TURNSTILE_SECRET) {
+    if (process.env.NODE_ENV === 'production' || process.env.VERCEL) {
+      const err = new Error('Preverjanje trenutno ni na voljo.');
+      err.status = 503;
+      throw err;
+    }
     return { ok: true, skipped: true };
   }
 
