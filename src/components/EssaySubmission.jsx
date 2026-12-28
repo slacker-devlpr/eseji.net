@@ -45,7 +45,7 @@ export default function EssaySubmission({ topic, length, onReset }) {
     if (!analyzing) return undefined;
     const id = setInterval(() => {
       setLoadingStep((s) => Math.min(s + 1, ANALYZING_STEPS.length - 1));
-    }, 3200);
+    }, 1200);
     return () => clearInterval(id);
   }, [analyzing]);
 
@@ -79,6 +79,7 @@ export default function EssaySubmission({ topic, length, onReset }) {
 
     const captchaToken = captcha.mode === 'turnstile' ? turnstileToken : 'dev-token';
 
+    setLoadingStep(0);
     setAnalyzing(true);
     setError(null);
 
