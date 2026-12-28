@@ -7,6 +7,7 @@ import { analyzeWithGemini } from './gemini.js';
 import { generateTopic } from './deepseek.js';
 import { verifyTurnstileToken } from './turnstile.js';
 import { getClientIp, rateLimit } from './rate-limit.js';
+import { validateAnalysisContext } from './analysis-context.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -57,6 +58,10 @@ app.post('/api/analyze', async (req, res) => {
 
   try {
     const { type, text, images, topic, length, token } = req.body || {};
+    const contextError = validateAnalysisContext({ topic, length });
+    if (contextError) {
+      return res.status(400).json({ error: contextError });
+    }
 
     if (type === 'text') {
       if (typeof text !== 'string' || !text.trim()) {

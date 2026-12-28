@@ -1,6 +1,7 @@
 import { analyzeWithGemini } from '../server/gemini.js';
 import { verifyTurnstileToken } from '../server/turnstile.js';
 import { getClientIp, rateLimit } from '../server/rate-limit.js';
+import { validateAnalysisContext } from '../server/analysis-context.js';
 
 // Vercel serverless funkcija za analizo spisa (Node.js runtime).
 // Gemini API ključ ostane na strežniški strani (Vercel environment variables).
@@ -22,6 +23,10 @@ export default async function handler(req, res) {
 
   try {
     const { type, text, images, topic, length, token } = req.body || {};
+    const contextError = validateAnalysisContext({ topic, length });
+    if (contextError) {
+      return res.status(400).json({ error: contextError });
+    }
 
     if (type === 'text') {
       if (typeof text !== 'string' || !text.trim()) {
