@@ -4,7 +4,7 @@ Spletna aplikacija za pomoč pri pisanju šolskih esejev za dijake in študente.
 
 - Frontend: Vite + React
 - Backend: Express (lokalni razvoj) in Vercel serverless funkcije (produkcija)
-- AI: DeepSeek (generiranje teme) in Google Gemini (analiza spisa)
+- AI: DeepSeek Flash (generiranje teme ter analiza besedila in fotografij)
 - Preverjanje uporabnika: Cloudflare Turnstile (preverja se tudi na strežniku)
 
 ## Lokalni zagon
@@ -38,20 +38,16 @@ cp .env.example .env
 | `VITE_CAPTCHA_MODE` | brskalnik | `auto` / `turnstile` / `dev` |
 | `VITE_TURNSTILE_SITE_KEY` | brskalnik (javen) | Javni ključ Cloudflare Turnstile |
 | `TURNSTILE_SECRET_KEY` | strežnik (skriven) | Skrivni ključ za `siteverify` |
-| `DEEPSEEK_API_KEY` | strežnik (skriven) | DeepSeek API ključ (generiranje teme) |
-| `DEEPSEEK_MODEL` | strežnik | Model (privzeto `deepseek-chat`) |
-| `GEMINI_API_KEY` | strežnik (skriven) | Google Gemini API ključ (analiza spisa) |
-| `GEMINI_MODEL` | strežnik | Model (privzeto `gemini-2.5-flash-lite`) |
+| `DEEPSEEK_API_KEY` | strežnik (skriven) | DeepSeek API ključ (teme in analiza spisa) |
 | `PORT` | strežnik | Vrata za lokalni Express (privzeto 3001) |
 
 > `VITE_*` spremenljivke se vgradijo v brskalniški JS in so zato javne.
-> Ključe `TURNSTILE_SECRET_KEY`, `DEEPSEEK_API_KEY` in `GEMINI_API_KEY` postavi
+> Ključa `TURNSTILE_SECRET_KEY` in `DEEPSEEK_API_KEY` postavi
 > **brez** `VITE_` predpone, da ostanejo samo na strežniku.
 
 ## Varnost
 
-- **DeepSeek in Gemini API ključa nista izpostavljena brskalniku.** Oba klica
-  potekata prek lastnega backend (`/api/generate-topic` in `/api/analyze`).
+- **Ključ DeepSeek ni izpostavljen brskalniku.** Generiranje tem in analiza spisov potekata prek lastnega backenda.
 - **Cloudflare Turnstile** se preverja tudi na strežniku (`siteverify`). Če
   `TURNSTILE_SECRET_KEY` ni nastavljen, se preverjanje preskoči (razvojni način).
 - Vgrajeni so osnovno omejevanje števila zahtev, omejitve velikosti vhodov in
@@ -76,9 +72,6 @@ brez pravega preverjanja.
    - `VITE_TURNSTILE_SITE_KEY` (javni ključ Turnstile)
    - `TURNSTILE_SECRET_KEY` (skrivni ključ Turnstile)
    - `DEEPSEEK_API_KEY`
-   - `DEEPSEEK_MODEL` (opcijsko)
-   - `GEMINI_API_KEY`
-   - `GEMINI_MODEL` (opcijsko)
 3. Deploy. Vercel zazna Vite (`dist/`) ter serverless funkciji `api/analyze.js`
    in `api/generate-topic.js`.
 
@@ -98,7 +91,7 @@ Lokalno lahko serverless funkcije preizkusiš z `vercel dev` (Vercel CLI).
 - `src/lib/ai.js` — klient za generiranje teme (prek backend)
 - `src/lib/analyze.js` — klient za analizo spisa + stiskanje slik
 - `src/lib/captcha/` — Turnstile / razvojno preverjanje
-- `server/` — Express backend (lokalni razvoj) + integracije (Gemini, DeepSeek,
+- `server/` — Express backend (lokalni razvoj) + integracije (DeepSeek,
   Turnstile, rate limit)
 - `api/analyze.js`, `api/generate-topic.js` — Vercel serverless funkcije
 

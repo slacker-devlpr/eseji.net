@@ -1,7 +1,4 @@
-const DEEPSEEK_API_KEY = process.env.DEEPSEEK_API_KEY;
-const DEEPSEEK_MODEL = process.env.DEEPSEEK_MODEL || 'deepseek-chat';
-const DEEPSEEK_URL = 'https://api.deepseek.com/chat/completions';
-const REQUEST_TIMEOUT_MS = 30_000;
+import { callDeepSeek } from './deepseek-client.js';
 
 const SYSTEM_MESSAGE = `Ti si strokovni pomočnik za pisanje šolskih esejev za dijake in študente v Sloveniji.
 
@@ -39,55 +36,11 @@ function stripCodeFences(text) {
 // Generira temo in navodila prek DeepSeek API. Izvaja se STRANI OD BRKALNIKA,
 // zato DEEPSEEK_API_KEY ni izpostavljen uporabniku.
 export async function generateTopic() {
-  if (!DEEPSEEK_API_KEY) {
-    const err = new Error('API ključ za DeepSeek ni nastavljen (DEEPSEEK_API_KEY).');
-    err.status = 500;
-    throw err;
-  }
-
-  let response;
-  try {
-    response = await fetch(DEEPSEEK_URL, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${DEEPSEEK_API_KEY}`,
-      },
-      body: JSON.stringify({
-        model: DEEPSEEK_MODEL,
-        messages: [
-          { role: 'system', content: SYSTEM_MESSAGE },
-          {
-            role: 'user',
-            content:
-              'Predlagaj eno temo za šolski esej in pripravi splošna navodila. Odgovori izključno z JSON objektom.',
-          },
-        ],
-        temperature: 0.9,
-        response_format: { type: 'json_object' },
-      }),
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-    });
-  } catch (err) {
-    const wrapped = new Error('Povezava s storitvijo AI ni uspela. Poskusi znova.');
-    wrapped.status = 502;
-    throw wrapped;
-  }
-
-  if (!response.ok) {
-    const wrapped = new Error(`Napaka pri generiranju teme (HTTP ${response.status}).`);
-    wrapped.status = response.status >= 500 ? 502 : 400;
-    throw wrapped;
-  }
-
-  const data = await response.json().catch(() => null);
-  const content = data?.choices?.[0]?.message?.content;
-
-  if (!content || typeof content !== 'string') {
-    const wrapped = new Error('Storitev AI ni vrnila vsebine.');
-    wrapped.status = 502;
-    throw wrapped;
-  }
+  const content = await callDeepSeek(
+    SYSTEM_MESSAGE,
+    'Predlagaj eno temo za šolski esej in pripravi splošna navodila. Odgovori izključno z JSON objektom.',
+    { temperature: 0.9, maxTokens: 1024 },
+  );
 
   let parsed;
   try {

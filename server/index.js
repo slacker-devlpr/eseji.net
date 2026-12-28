@@ -3,11 +3,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
-import { analyzeWithGemini } from './gemini.js';
+import { analyzeEssayWithDeepSeek } from './essay-analysis.js';
 import { generateTopic } from './deepseek.js';
 import { verifyTurnstileToken } from './turnstile.js';
 import { getClientIp, rateLimit } from './rate-limit.js';
-import { validateAnalysisContext } from './analysis-context.js';
+import { validateAnalysisContext, validAnalysisImages } from './analysis-context.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -71,19 +71,7 @@ app.post('/api/analyze', async (req, res) => {
         return res.status(400).json({ error: 'Besedilo spisa je predolgo.' });
       }
     } else if (type === 'image') {
-      if (
-        !Array.isArray(images) ||
-        images.length === 0 ||
-        images.length > 4 ||
-        images.some(
-          (img) =>
-            !img ||
-            typeof img.data !== 'string' ||
-            !img.data ||
-            !img.mimeType ||
-            img.data.length > 4_000_000,
-        )
-      ) {
+      if (!validAnalysisImages(images)) {
         return res.status(400).json({ error: 'Slike niso bile pravilno posredovane.' });
       }
     } else {
@@ -92,7 +80,7 @@ app.post('/api/analyze', async (req, res) => {
 
     await verifyTurnstileToken(token, ip);
 
-    const result = await analyzeWithGemini({ type, text, images, topic, length });
+    const result = await analyzeEssayWithDeepSeek({ type, text, images, topic, length });
     res.json(result);
   } catch (err) {
     console.error('Napaka pri analizi spisa:', err);

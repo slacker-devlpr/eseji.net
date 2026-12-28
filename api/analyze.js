@@ -1,14 +1,11 @@
-import { analyzeWithGemini } from '../server/gemini.js';
+import { analyzeEssayWithDeepSeek } from '../server/essay-analysis.js';
 import { verifyTurnstileToken } from '../server/turnstile.js';
 import { getClientIp, rateLimit } from '../server/rate-limit.js';
-import { validateAnalysisContext } from '../server/analysis-context.js';
+import { validateAnalysisContext, validAnalysisImages } from '../server/analysis-context.js';
 
 // Vercel serverless funkcija za analizo spisa (Node.js runtime).
-// Gemini API ključ ostane na strežniški strani (Vercel environment variables).
+// DeepSeek API ključ ostane na strežniški strani (Vercel environment variables).
 const MAX_TEXT_LENGTH = 50_000;
-const MAX_IMAGES = 4;
-// Posamezna slika (base64). Vercel ima privzeto omejitev telesa ~4,5 MB na zahtevek.
-const MAX_IMAGE_BASE64_LENGTH = 4_000_000;
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -36,19 +33,7 @@ export default async function handler(req, res) {
         return res.status(400).json({ error: 'Besedilo spisa je predolgo.' });
       }
     } else if (type === 'image') {
-      if (
-        !Array.isArray(images) ||
-        images.length === 0 ||
-        images.length > MAX_IMAGES ||
-        images.some(
-          (img) =>
-            !img ||
-            typeof img.data !== 'string' ||
-            !img.data ||
-            !img.mimeType ||
-            img.data.length > MAX_IMAGE_BASE64_LENGTH,
-        )
-      ) {
+      if (!validAnalysisImages(images)) {
         return res.status(400).json({ error: 'Slike niso bile pravilno posredovane.' });
       }
     } else {
@@ -57,7 +42,7 @@ export default async function handler(req, res) {
 
     await verifyTurnstileToken(token, ip);
 
-    const result = await analyzeWithGemini({ type, text, images, topic, length });
+    const result = await analyzeEssayWithDeepSeek({ type, text, images, topic, length });
     return res.status(200).json(result);
   } catch (err) {
     console.error('Napaka pri analizi spisa:', err);

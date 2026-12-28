@@ -1,5 +1,4 @@
-const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
-const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash-lite';
+import { callDeepSeek } from './deepseek-client.js';
 
 const SYSTEM_MESSAGE_ANNOTATION = `Ti si strokovnjak za slovenski jezik, ki v spisu označuje napake in šibka mesta po standardih za VISOKI srednješolski nivo. Tvoja NALOGA je samo, da v celotno besedilo vstaviš oznake. Ne ocenjuj, ne piši analize in ne piši predlogov.
 
@@ -121,97 +120,18 @@ function buildContext(topic, length) {
   return lines.join('\n');
 }
 
-function buildAnnotationContents(type, text, images, context) {
+function buildAnnotationContent(type, text, images, context) {
   if (type === 'image') {
-    const prompt = [
-      'Označi napake in šibka mesta v spisu na priloženih fotografijah. Fotografije so strani istega spisa, po vrstnem redu. Najprej preberi besedilo z vseh fotografij, nato ga označi.',
-      context,
-    ]
-      .filter(Boolean)
-      .join('\n\n');
-
-    const parts = [
-      { text: prompt },
-      ...images.map((img) => ({ inline_data: { mime_type: img.mimeType, data: img.data } })),
+    return [
+      { type: 'text', text: ['Označi napake in šibka mesta v spisu na priloženih fotografijah. Fotografije so strani istega spisa, po vrsti. Najprej preberi besedilo z vseh fotografij, nato ga označi.', context].filter(Boolean).join('\n\n') },
+      ...images.map((img) => ({
+        type: 'image_url',
+        image_url: { url: 'data:' + img.mimeType + ';base64,' + img.data },
+      })),
     ];
-
-    return [{ role: 'user', parts }];
   }
-
-  const prompt = ['Označi napake in šibka mesta v naslednjem spisu:', context, text]
-    .filter(Boolean)
-    .join('\n\n');
-
-  return [{ role: 'user', parts: [{ text: prompt }] }];
-}
-
-function isRetryableStatus(status) {
-  return status === 429 || status === 500 || status === 502 || status === 503 || status === 504;
-}
-
-function delay(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-async function callGemini(systemMessage, contents) {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
-  const maxAttempts = 4;
-
-  let lastStatus = null;
-
-  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-    let response;
-    try {
-      response = await fetch(url, {
-        method: 'POST',
-        signal: AbortSignal.timeout(60_000),
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': GEMINI_API_KEY,
-        },
-        body: JSON.stringify({
-          system_instruction: { parts: [{ text: systemMessage }] },
-          contents,
-          generationConfig: {
-            response_mime_type: 'application/json',
-            temperature: 0.4,
-          },
-        }),
-      });
-    } catch (err) {
-      if (attempt < maxAttempts) {
-        await delay(attempt * 1000);
-        continue;
-      }
-      throw new Error('Povezava s storitvijo Gemini ni uspela.');
-    }
-
-    if (response.ok) {
-      const data = await response.json().catch(() => null);
-      const content = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-
-      if (!content || typeof content !== 'string') {
-        throw new Error('Storitev Gemini ni vrnila vsebine.');
-      }
-
-      return content;
-    }
-
-    lastStatus = response.status;
-
-    if (isRetryableStatus(response.status) && attempt < maxAttempts) {
-      await delay(attempt * 1000);
-      continue;
-    }
-
-    break;
-  }
-
-  if (lastStatus === 503) {
-    throw new Error('Storitev Gemini je trenutno preobremenjena. Poskusi znova čez nekaj trenutkov.');
-  }
-
-  throw new Error(`Napaka pri analizi spisa (HTTP ${lastStatus}).`);
+  return ['Označi napake in šibka mesta v naslednjem spisu:', context, text]
+    .filter(Boolean).join('\n\n');
 }
 
 function parseAnnotation(content) {
@@ -257,24 +177,20 @@ function parseGrading(content) {
   };
 }
 
-export async function analyzeWithGemini({ type, text, images, topic, length }) {
-  if (!GEMINI_API_KEY) {
-    throw new Error('API ključ za Gemini ni nastavljen (GEMINI_API_KEY).');
-  }
-
+export async function analyzeEssayWithDeepSeek({ type, text, images, topic, length }) {
+  const signal = AbortSignal.timeout(55_000);
   const context = buildContext(topic, length);
 
   // 1. korak: označi vse napake in šibka mesta.
-  const annotationContents = buildAnnotationContents(type, text, images, context);
-  const annotationContent = await callGemini(SYSTEM_MESSAGE_ANNOTATION, annotationContents);
+  const annotationContents = buildAnnotationContent(type, text, images, context);
+  const annotationContent = await callDeepSeek(SYSTEM_MESSAGE_ANNOTATION, annotationContents, { signal });
   const { annotated_text } = parseAnnotation(annotationContent);
 
   // 2. korak: na podlagi označenega besedila določi oceno, analizo in predloge.
   const gradingPrompt = ['Oceni naslednji označeni spis:', context, annotated_text]
     .filter(Boolean)
     .join('\n\n');
-  const gradingContents = [{ role: 'user', parts: [{ text: gradingPrompt }] }];
-  const gradingContent = await callGemini(SYSTEM_MESSAGE_GRADING, gradingContents);
+  const gradingContent = await callDeepSeek(SYSTEM_MESSAGE_GRADING, gradingPrompt, { signal });
   const grading = parseGrading(gradingContent);
 
   return { ...grading, annotated_text };

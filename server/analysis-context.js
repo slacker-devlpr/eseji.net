@@ -1,6 +1,17 @@
 export const MAX_TOPIC_LENGTH = 500;
 export const MAX_TARGET_WORDS = 10_000;
 
+const IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/gif', 'image/webp']);
+
+export function validAnalysisImages(images) {
+  return Array.isArray(images) && images.length > 0 && images.length <= 4 &&
+    images.every((img) =>
+      img && IMAGE_TYPES.has(img.mimeType) && typeof img.data === 'string' &&
+      img.data.length > 0 && img.data.length <= 4_000_000 &&
+      img.data.length % 4 === 0 && /^[A-Za-z0-9+/]*={0,2}$/.test(img.data)
+    );
+}
+
 // Both API entry points validate context before contacting external services.
 export function validateAnalysisContext({ topic, length }) {
   if (topic != null && (typeof topic !== 'string' || topic.length > MAX_TOPIC_LENGTH)) {
